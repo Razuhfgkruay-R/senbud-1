@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif Seni Musik</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --primary-light: #e0e7ff;
+            --success: #10b981;
+            --success-light: #d1fae5;
+            --danger: #ef4444;
+            --danger-light: #fee2e2;
+            --warning: #f59e0b;
+            --warning-light: #fef3c7;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            max-width: 640px;
+            width: 100%;
+            background: var(--card);
+            border-radius: 28px;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+            min-height: 500px;
+        }
+
+        /* Modern Intro Screen */
+        .intro-screen {
+            text-align: center;
+            padding: 50px 32px;
+            animation: fadeIn 0.5s ease-out;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .intro-hero {
+            width: 100px;
+            height: 100px;
+            background: var(--gradient);
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            margin-bottom: 32px;
+            box-shadow: 0 15px 30px -10px rgba(79, 70, 229, 0.5);
+            transform: rotate(-5deg);
+        }
+
+        .intro-title {
+            font-size: 2.25rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 16px;
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+        }
+
+        .intro-title span {
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .intro-desc {
+            font-size: 1.05rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 40px;
+            max-width: 480px;
+        }
+
+        .btn-main {
+            width: 100%;
+            background: var(--gradient);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px -10px rgba(79, 70, 229, 0.5);
+        }
+
+        .btn-main:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px -10px rgba(79, 70, 229, 0.6);
+        }
+
+        /* Quiz Interface Styles */
+        #quiz-window {
+            display: none;
+            padding: 32px;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .quiz-header {
+            margin-bottom: 28px;
+        }
+
+        .top-bar-controls {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .btn-back-icon {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-back-icon:hover {
+            background-color: var(--border);
+        }
+
+        .progress-bar {
+            flex-grow: 1;
+            height: 8px;
+            background-color: var(--bg);
+            border-radius: 100px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--gradient);
+            width: 0%;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .question-number {
+            font-size: 0.9rem;
+            color: var(--primary);
+            font-weight: 700;
+            white-space: nowrap;
+            background: var(--primary-light);
+            padding: 6px 12px;
+            border-radius: 100px;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 700;
+            line-height: 1.6;
+            color: var(--text-main);
+        }
+
+        .question-image {
+            width: 100%;
+            max-height: 250px;
+            object-fit: contain;
+            background-color: #ffffff;
+            border-radius: 16px;
+            margin-top: 16px;
+            border: 2px solid var(--border);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            padding: 10px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .option-btn {
+            background-color: var(--card);
+            border: 2px solid var(--border);
+            padding: 16px 20px;
+            border-radius: 16px;
+            text-align: left;
+            font-size: 1.05rem;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-family: inherit;
+        }
+
+        .option-btn:hover:not([disabled]) {
+            border-color: var(--primary);
+            background-color: var(--bg);
+        }
+
+        .option-btn.correct {
+            background-color: var(--success-light);
+            border-color: var(--success);
+            color: #065f46;
+        }
+
+        .option-btn.wrong {
+            background-color: var(--danger-light);
+            border-color: var(--danger);
+            color: #991b1b;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        
+        .option-btn.correct:disabled, .option-btn.wrong:disabled {
+            opacity: 1;
+        }
+
+        .status-icon {
+            display: none;
+            width: 22px;
+            height: 22px;
+        }
+
+        .option-btn.correct .icon-correct,
+        .option-btn.wrong .icon-wrong {
+            display: block;
+        }
+
+        .reason-box {
+            margin-top: 24px;
+            padding: 20px;
+            background-color: var(--primary-light);
+            border-radius: 16px;
+            border: 1px solid #c7d2fe;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .reason-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 800;
+            color: var(--primary-hover);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .reason-text {
+            font-size: 1rem;
+            line-height: 1.5;
+            color: var(--primary-hover);
+            font-weight: 500;
+        }
+
+        /* Result Screen */
+        .result-screen {
+            text-align: center;
+            display: none;
+            padding: 40px 32px;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .score-badge {
+            display: inline-block;
+            background: var(--primary-light);
+            padding: 40px;
+            border-radius: 50%;
+            margin: 24px 0;
+            border: 8px solid white;
+            box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.2);
+        }
+
+        .score {
+            font-size: 5rem;
+            font-weight: 800;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1;
+        }
+
+        .result-title {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .result-summary {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .watermark {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-top: 30px;
+            text-align: center;
+            opacity: 0.5;
+        }
+
+        /* Custom Warning Modal (Himbauan) */
+        .warning-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .warning-modal {
+            background: var(--card);
+            width: 100%;
+            max-width: 420px;
+            border-radius: 28px;
+            padding: 40px 32px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            transform: scale(0.95);
+            animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .warning-icon {
+            width: 72px;
+            height: 72px;
+            background: var(--warning-light);
+            color: var(--warning);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+        }
+
+        .warning-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            color: var(--text-main);
+        }
+
+        .warning-text {
+            font-size: 1rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 32px;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+            box-shadow: 0 10px 20px -10px rgba(245, 158, 11, 0.5);
+        }
+
+        .btn-warning:hover {
+            background: #d97706;
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px -10px rgba(245, 158, 11, 0.6);
+        }
+
+        /* Floating AI Control Panel */
+        .ai-floating-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: #0f172a;
+            color: white;
+            border: none;
+            border-radius: 100px;
+            padding: 14px 24px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.3);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            z-index: 999;
+            font-family: inherit;
+        }
+
+        .ai-floating-btn:hover {
+            background-color: #1e293b;
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px -5px rgba(15, 23, 42, 0.4);
+        }
+
+        .ai-modal {
+            display: none;
+            position: fixed;
+            bottom: 96px;
+            right: 30px;
+            width: 320px;
+            background: var(--card);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            z-index: 1000;
+            animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes popIn {
+            to { transform: scale(1); }
+        }
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .ai-modal-header {
+            background: var(--bg);
+            padding: 18px 24px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ai-modal-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .ai-modal-close:hover { color: var(--text-main); }
+
+        .ai-options-list {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .ai-link-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 18px;
+            color: var(--text-main);
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 16px;
+            transition: all 0.2s ease;
+            background: var(--bg);
+            border: 1px solid transparent;
+            width: 100%;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .ai-link-btn:hover {
+            border-color: var(--border);
+            transform: translateY(-1px);
+        }
+
+        .ai-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ai-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        /* Kalytera In-frame Widget Styles */
+        .kalytera-widget {
+            display: none;
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 400px;
+            height: 650px;
+            max-height: 85vh;
+            max-width: 90vw;
+            background: var(--card);
+            border-radius: 28px;
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 1001;
+            animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .kalytera-header {
+            background: #8b5cf6;
+            padding: 20px 24px;
+            color: white;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.05rem;
+            letter-spacing: 0.5px;
+        }
+
+        .kalytera-close {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+
+        .kalytera-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .kalytera-iframe {
+            width: 100%;
+            flex-grow: 1;
+            border: none;
+            background: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+<div class="warning-overlay" id="warningModal">
+    <div class="warning-modal">
+        <div class="warning-icon">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+        </div>
+        <h2 class="warning-title">Peringatan Belajar</h2>
+        <p class="warning-text">Halo! Jangan jadikan kuis ini sebagai satu-satunya sumber belajarmu ya. Pastikan kamu tetap membaca buku dan memahami materi dasar dari guru agar pemahamanmu makin mantap 100%.</p>
+        <button class="btn-main btn-warning" onclick="confirmWarningAndStart()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            <span>Paham, Lanjut Belajar!</span>
+        </button>
+    </div>
+</div>
+
+<div class="quiz-container">
+
+    <div id="intro-window" class="intro-screen">
+        <div class="intro-hero">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+        </div>
+        <h1 class="intro-title">Kuis <span>Seni Musik</span></h1>
+        <p class="intro-desc">Uji pemahamanmu mengenai teori, elemen, dan aransemen dasar dalam seni musik. Kuis ini terdiri dari <strong id="total-q-intro" style="color: var(--primary);">...</strong> soal pilihan ganda.</p>
+        
+        <button class="btn-main" onclick="startQuiz()">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            <span>Mulai Kuis Sekarang</span>
+        </button>
+    </div>
+
+    <div id="quiz-window">
+        <div class="quiz-header">
+            <div class="top-bar-controls">
+                <button class="btn-back-icon" onclick="goBack()" title="Kembali ke Soal Sebelumnya">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                </button>
+                <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+                <div class="question-number" id="q-num">1 / 65</div>
+            </div>
+            <div class="question-text" id="q-text">Loading pertanyaan...</div>
+        </div>
+        
+        <div class="options" id="options-container"></div>
+        
+        <div class="reason-box" id="reason-box">
+            <div class="reason-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                Kunci Jawaban
+            </div>
+            <div class="reason-text" id="reason-text">Alasan jawaban.</div>
+        </div>
+        
+        <button class="btn-main" id="next-btn" style="display:none; margin-top:32px;" onclick="nextQuestion()">
+            <span id="next-btn-text">Selanjutnya</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </button>
+    </div>
+
+    <div id="result-window" class="result-screen">
+        <div class="result-title">Selesai!</div>
+        <p class="result-summary" style="margin-bottom: 0;">Skor akhir penguasaan materimu:</p>
+        <div class="score-badge">
+            <div class="score" id="final-score">0</div>
+        </div>
+        <p class="result-summary" id="score-summary" style="font-weight: 600; color: var(--text-main);">Evaluasi selesai.</p>
+        
+        <button class="btn-main" style="margin-top: 32px;" onclick="startQuiz()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><polyline points="23 20 23 14 17 14"></polyline><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path></svg>
+            <span>Ulangi Kuis (Acak Soal)</span>
+        </button>
+        <button class="btn-secondary" style="margin-top: 16px; border:none; background:var(--bg);" onclick="showIntro()">
+            <span>Kembali ke Menu Utama</span>
+        </button>
+    </div>
+</div>
+
+<div class="watermark">powered by razuhfgkruay</div>
+
+<button class="ai-floating-btn" onclick="toggleAiModal()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+    <span>Tanya AI Asisten</span>
+</button>
+
+<div class="ai-modal" id="aiModal">
+    <div class="ai-modal-header">
+        <span>PILIH ASISTEN AI</span>
+        <button class="ai-modal-close" onclick="toggleAiModal()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+    </div>
+    <div class="ai-options-list">
+        <button onclick="openKalytera()" class="ai-link-btn" style="background-color: #f3e8ff; border-color:#d8b4fe;">
+            <div class="ai-brand">
+                <div class="ai-dot" style="background-color: #9333ea;"></div>
+                <span style="color: #7e22ce;">Kalytera AI</span>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7e22ce" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+        </button>
+        <button onclick="openAiWindow('https://gemini.google.com')" class="ai-link-btn">
+            <div class="ai-brand">
+                <div class="ai-dot" style="background-color: #2563eb;"></div>
+                <span>Google Gemini</span>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+        </button>
+        <button onclick="openAiWindow('https://chatgpt.com')" class="ai-link-btn">
+            <div class="ai-brand">
+                <div class="ai-dot" style="background-color: #10a37f;"></div>
+                <span>OpenAI ChatGPT</span>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+        </button>
+        <button onclick="openAiWindow('https://claude.ai')" class="ai-link-btn">
+            <div class="ai-brand">
+                <div class="ai-dot" style="background-color: #d97757;"></div>
+                <span>Anthropic Claude</span>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+        </button>
+    </div>
+</div>
+
+<div class="kalytera-widget" id="kalyteraWidget">
+    <div class="kalytera-header">
+        <div style="display:flex; align-items:center; gap:10px;">
+            <div style="width:12px; height:12px; background:#fff; border-radius:50%; box-shadow: 0 0 10px rgba(255,255,255,0.8);"></div>
+            Kalytera Assistant
+        </div>
+        <button class="kalytera-close" onclick="closeKalytera()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+    </div>
+    <iframe class="kalytera-iframe" src="https://kalytera-ai.vercel.app/" allow="microphone; camera; clipboard-write"></iframe>
+</div>
+
+<script>
+// Data 65 Soal Seni Musik
+let quizData = [
+    {q: "Ciptaan buah pikiran ataupun kecerdasan akal manusia disebut ....", o: ["kreasi", "kreatif", "aransemen", "melodi", "birama"], a: 0},
+    {q: "Unsur melodi yang bagus akan terdengar indah di telinga pendengar. Contoh, untuk suasana anggun, melodi-melodi musiknya cenderung lambat dan bernada-nada panjang. Hal ini merupakan ....", o: ["unsur modern yang estetis", "unsur yang menimbulkan rasa estetis dalam musik", "unsur pencerahan dalam musik", "unsur spiritual", "unsur yang menimbulkan kesenangan tanpa keindahan"], a: 1},
+    {q: "Di bawah ini cara membuat syair lagu yang indah antara lain ....", o: ["menjadikan puisi yang sudah ada menjadi syair lagu", "membuat syair dengan mengungkapkan perasaan sendiri", "memerhatikan apa yang terjadi sekitar", "menyadur syair penyanyi lainnya", "a, b, dan c benar"], a: 4},
+    {q: "Dalam kegiatan mengaransemen, penata musik tidak mengubah komposisi melodinya melainkan menyusun dan memasukkan unsur-unsur tertentu seperti harmoni, irama, dan gaya ke dalam melodi lagu. Memasukkan komposisi permainan alat musik tertentu ke dalam melodi sebuah lagu dimaksudkan agar ....", o: ["memberikan struktur lagu yang baru", "lagu tidak berubah sama sekali", "memberikan sentuhan agar lagu menjadi berbeda", "mendapatkan kualitas artistik yang lebih dari komposisi musik sebelumnya", "mendapatkan tambahan panjangnya lagu"], a: 3},
+    {q: "Akor dominan adalah akor ke V dari tangga nada. Akor dominan bersifat tidak tenang, berharap kembali tonika. Akor dominan berperan sebagai titik balik dari tonika karena ....", o: ["jarak terdekat dari tonika", "jarak terjauh dari tonika", "jarak sama dengan tonika", "jarak terlama dari tonika", "bersebelahan dengan tonika"], a: 1},
+    {q: "Di bawah ini merupakan langkah awal yang dapat dilakukan untuk menciptakan sebuah lagu, kecuali ....", o: ["menuliskan ide yang muncul seketika sebagai lirik atau melodi", "membayangkan sebuah ide yang ingin digarap atau sedang digeluti secara intens kemudian dituliskan sebagai melodi", "menuliskan lirik dari suasana yang terjadi di sekitar", "membeli peralatan musik lengkap", "menuliskan lirik dari sesuatu yang menjadi obsesi selama bertahun-tahun"], a: 3},
+    {q: "Mengembangkan motif menjadi frase di antaranya ada ....", o: ["teknik imitasi", "jawaban", "pengembangan", "kontras", "semua benar"], a: 4},
+    {q: "Tempo memegang peranan penting. Untuk lagu yang santai, sebaiknya menggunakan tempo yang sedang seperti ....", o: ["moderato", "alegro", "largo", "vivace", "grave"], a: 0},
+    {q: "Birama 3/4 biasanya digunakan untuk lagu-lagu yang bernuansa ....", o: ["cepat", "ceria", "bersemangat", "sedih", "bahagia"], a: 3},
+    {q: "Usaha memadupadankan kata-kata yang indah dengan nada-nada yang indah agar menjadi lagu yang indah disebut ....", o: ["aransemen lagu", "menyanyikan lagu", "menciptakan lagu", "kreasi musik", "notasi lagu"], a: 2},
+    {q: "Kunci yang digunakan untuk menuliskan nada-nada rendah adalah ....", o: ["F", "G", "C alto", "C tenor", "A"], a: 0},
+    {q: "Teknik imitasi adalah ....", o: ["pertanyaan dan jawaban motif berikutnya seakan menjawab motif sebelumnya", "terdapat perbedaan yang menyolok antara motif pertama dan motif berikutnya", "motif kedua merupakan pengembangan motif pertama", "menyusun frase melodi tersebut menjadi kalimat musik sehingga melodi menjadi lagu yang utuh", "mengulang sebuah motif dengan ditirukan seutuhnya"], a: 4},
+    {q: "Tempo yang lambat, yaitu ....", o: ["andantino", "vivace", "grave", "alegro", "andante"], a: 2},
+    {q: "Tanda yang berfungsi untuk menaikkan bunyi nada setengah laras lebih tinggi adalah tanda ....", o: ["kres", "mol", "bintang", "pugar", "seru"], a: 0},
+    {q: "Untuk menciptakan lagu, beberapa cara yang dapat dilakukan, kecuali ....", o: ["menentukan jenis lagu", "menentukan genre lagu", "membuat lirik lagu", "menentukan nada dasar", "mengembangkan motif tersebut menjadi frase"], a: 4},
+    {q: "Notasi lagu merupakan sebuah elemen yang terpenting dalam seni musik. Notasi menjadi penanda tinggi rendahnya nada serta ketukan dari sebuah lagu. Notasi lagu juga diartikan sebagai simbol, lambang, atau tulisan musik. Notasi musik sering dilambangkan dengan not, sedangkan wujud tulisannya disebut partitur. Partitur tersebut yang menjadi panduan bagi penyanyi atau musisi agar ....", o: ["dapat menuliskan nada sesuai dengan lagu dan alat musiknya", "dapat menghasilkan nada yang tepat", "menyimpan tulisan musik yang dalamnya terdapat paranada dan unsur-unsur musik lainnya", "membantu musisi mempelajari dan memainkan karya musik tersebut", "dapat memberikan akor pada melodi lagu"], a: 3},
+    {q: "Seorang penata musik mengubah pola irama dari sebuah pola dan kemudian mengembalikannya ke pola semula. Variasi irama dimaksudkan agar lagu tidak terkesan membosankan, cara seperti ini dalam aransemen adalah ....", o: ["membuat variasi pada melodi", "membuat variasi pada pola irama lagu", "membuat variasi pada awal dan akhir lagu", "memberikan akor", "mengolah progresi akor"], a: 3},
+    {q: "Notasi lagu terdiri dari ... macam.", o: ["1", "2", "3", "4", "5"], a: 2},
+    {q: "Kunci G digunakan untuk nada-nada ....", o: ["tinggi", "rendah", "sedang", "datar", "turun"], a: 0},
+    {q: "Birama 2/4 berarti nada-nada pada setiap ruas birama berdurasi dua ketukan dan setiap ketukan bernilai 1/4. Birama ini biasanya digunakan untuk lagu-lagu yang bernuansa cepat seperti lagu-lagu dalam irama mars dan polka. Di bawah ini lagu yang menggunakan birama 2/4 adalah ....", o: ["Terima Kasihku", "Hari Merdeka", "Tanah Airku", "Garuda Pancasila", "Indonesia Raya"], a: 1},
+    {q: "Akor memiliki beberapa fungsi antara lain ....", o: ["memberikan irama dan ritem pada sebuah lagu", "penentu notasi dan perpindahan nada lagu", "pemberi nada lagu", "dasar penciptaan notasi, nada, dan melodi pada lagu", "semua benar"], a: 4},
+    {q: "Kumpulan beberapa nada yang biasanya terdiri atas minimal tiga nada atau lebih dan dimainkan secara bersamaan sehingga terdengar harmonis dinamakan ....", o: ["melodi", "tempo", "nada", "birama", "akor"], a: 4},
+    {q: "Perhatikan gambar di bawah ini.<br><img src='https://placehold.co/600x200/e2e8f0/64748b?text=Gambar+Not+Penuh' class='question-image' alt='Not Penuh'><br>Gambar not penuh tersebut memiliki durasi birama ... ketukan.", o: ["1", "2", "3", "4", "1/2"], a: 3},
+    {q: "Birama 2/4 berarti nada-nada pada setiap ruas birama berdurasi ... ketukan.", o: ["2", "3", "4", "5", "6"], a: 0},
+    {q: "Nada-nada pada setiap ruas birama berdurasi enam ketukan dan setiap ketukan bernilai 1/8 dinamakan ....", o: ["birama 2/4", "birama 3/4", "birama 4/4", "birama 6/8", "birama 1/8"], a: 3},
+    {q: "Unsur melodi yang bagus akan terdengar indah di telinga pendengar. Contohnya untuk suasana hikmat, melodi-melodi musiknya cenderung lambat dan bernada-nada panjang. Hal ini merupakan ....", o: ["unsur modern yang estetis", "unsur spiritual", "unsur yang menimbulkan rasa estetik dalam musik", "unsur pencerahan dalam musik", "unsur yang menimbulkan kesenangan tanpa keindahan"], a: 3},
+    {q: "Menyusun frase melodi tersebut menjadi kalimat musik atau kalimat lagu sehingga melodi menjadi lagu yang utuh. Hal tersebut merupakan ....", o: ["langkah-langkah mengaransemen lagu", "langkah-langkah menyusun melodi", "langkah-langkah bermain musik", "langkah-langkah menyanyi", "langkah-langkah mengkreasi lagu"], a: 1},
+    {q: "Rangkaian nada yang memiliki makna utuh dan lengkap serta berhubungan dengan melodi disebut ....", o: ["motif", "frase", "kalimat musik", "melodi", "birama"], a: 4},
+    {q: "Menentukan motif, mengembangkan motif tersebut menjadi frase, mengembangkan frase menjadi kalimat lagu, dan menerapkan lirik atau syair sehingga menjadi lagu yang utuh merupakan ....", o: ["praktik menciptakan lagu", "praktik menyusun melodi", "praktik bermusik", "praktik aransemen lagu", "praktik bernyanyi"], a: 3},
+    {q: "Hasil daya cipta, hasil daya khayal (penyair, komponis) merupakan definisi ....", o: ["kreasi", "notasi lagu", "aransemen lagu", "birama", "melodi"], a: 1},
+    {q: "Di bawah ini merupakan akor tingkat VII yaitu ....", o: ["d' - f' - a'", "e' - g' - b'", "b' - d' - f'", "a' - c' - e'", "g' - b' - d'"], a: 3},
+    {q: "Menjadikan puisi yang sudah ada menjadi syair lagu, membuat syair dengan mengungkapkan perasaan sendiri, dan memerhatikan apa yang terjadi di sekitar merupakan ....", o: ["teknik bernyanyi", "teknik memainkan alat musik", "teknik mengaransemen lagu", "teknik menyusun melodi", "teknik membuat syair lagu atau lirik"], a: 4},
+    {q: "Dalam notasi balok, not-not angka dan balok memiliki arti jika dalam paranada telah memiliki tanda kunci. Umumnya tanda kunci tersebut adalah ....", o: ["kunci G dan F", "kunci G dan H", "kunci G dan I", "kunci G dan J", "kunci G dan K"], a: 0},
+    {q: "Komponis adalah istilah yang merujuk pada seseorang yang menciptakan sebuah musik. Seorang komponis menulis komposisi musik instrumental maupun vokal dalam berbagai format, yang kemudian diteruskan kepada orang lain untuk dimainkan. Komponis adalah istilah yang dikenal juga dengan sebutan ....", o: ["produser", "komposer", "avenger", "gamers", "dancer"], a: 2},
+    {q: "Dalam notasi balok, notasi pada paranada mempunyai arti dan nama jika tanda kunci sudah digunakan fungsi kunci G adalah ....", o: ["sebagai pengikat atau penanda garis pertama dalam paranada, jadi not yang berada di garis pertama dibaca notasi g", "sebagai pengikat atau penanda garis kedua dalam paranada, jadi not yang berada di garis kedua dibaca notasi g", "sebagai pengikat atau penanda garis ketiga dalam paranada, jadi not yang berada di garis ketiga dibaca notasi g", "sebagai pengikat atau penanda garis keempat dalam paranada, jadi not yang berada di garis keempat dibaca notasi g", "sebagai pengikat atau penanda garis kelima dalam paranada, jadi not yang berada di garis kelima dibaca notasi g"], a: 2},
+    {q: "Berikut ini merupakan langkah-langkah praktis mengolah aransemen vokal, kecuali ....", o: ["mempelajari dan menyanyikan lagu, mencari kesan dalam lagu tersebut, tempo yang sesuai, nada-nada terendah dan tertinggi, penggalan-penggalan kalimat musik, dan sebagainya", "menentukan akor, menempatkan pada hitungan dan aksen yang tepat, di mana peralihan yang perlu diberi akor, di mana penggalan yang perlu diberikan kadensa, dan sebagainya", "menyusun suara tengah (alto dan tenor) agar dapat dinyanyikan dengan nyaman dan membentuk aliran melodi yang melengkapi suara sopran dan bas serta akor yang lengkap", "mengolah suara tenor dengan baik karena suara tenor menentukan warna dari aransemen", "mengelompokkan jenis-jenis alat musik yang nantinya akan dipakai dalam mengaransemen lagu"], a: 0},
+    {q: "Akor ini merupakan akor ke IV dari tangga nada. Akor ini bersifat tidak tenang, berharap kembali tonika dan biasanya sering digunakan pada puncak lagu. Akor yang dimaksud adalah ....", o: ["akor tonika", "akor dominan", "akor subdominan", "akor super tonika", "akor median"], a: 0},
+    {q: "Perhatikan gambar berikut ini!<br><img src='https://placehold.co/600x200/e2e8f0/64748b?text=Gambar+Not+Setengah+Bertitik' class='question-image' alt='Not Setengah Bertitik'><br>Gambar di atas memiliki durasi birama ... ketukan.", o: ["1/4", "1/2", "1", "2", "3"], a: 2},
+    {q: "Gubahan lagu untuk orkes atau kelompok paduan musik besar dan kecil, baik vokal maupun instrumental disebut ....", o: ["aransemen", "kreasi", "notasi", "birama", "melodi"], a: 0},
+    {q: "Discant memiliki arti ....", o: ["nada tinggi", "nada rendah", "nada datar", "nada naik", "nada turun"], a: 3},
+    {q: "Nada-nada pada setiap ruas birama berdurasi empat ketukan dan setiap ketukan bernilai 1/4 merupakan definisi ....", o: ["2/4", "3/4", "4/4", "6/8", "1/4"], a: 2},
+    {q: "Melodic material merupakan bagian yang memainkan melodi atau materi utama lagu, dalam hal ini dimainkan vokalis atau paduan suara. Hal yang termasuk dalam kategori melodic material adalah harmonisasi pendukung melodi sebagai suara dua atau suara tiga yang mengikuti permainan melodi, dimainkan dengan instrumen yang sejenis dengan melodi. Melodic material merupakan salah satu bagian-bagian utama ....", o: ["proses penggarapan sebuah musik", "proses aransemen sebuah musik", "proses kreasi musik", "proses memainkan sebuah musik", "proses menyanyikan sebuah lagu"], a: 1},
+    {q: "Akor dominan mayor dalam tangga nada As tersusun dari nada tonika-terts-kuint dari akor tersebut, dengan interval terts besar dan kuint murni, nada-nadanya adalah ....", o: ["E – Gis – B", "A – C – E", "Es – G – Bes", "As – C – Es", "As – Ces – Es"], a: 0},
+    {q: "Untuk mengembalikan nada yang telah diberikan tanda kres dan mol digunakan tanda ....", o: ["mol", "kres", "pugar", "asterik", "seru"], a: 2},
+    {q: "Perhatikan gambar berikut ini!<br><img src='https://placehold.co/600x200/e2e8f0/64748b?text=Gambar+Not+Setengah+Bertitik' class='question-image' alt='Not'><br>Gambar di atas memiliki nama ....", o: ["not penuh", "not bertitik (1/2 dan 1/4)", "not setengah", "not seperempat", "not seperdelapan"], a: 0},
+    {q: "Untuk mengaransemen lagu dengan suasana yang tepat, maka diperlukan akor yang sesuai agar lagu tersebut menjadi lebih indah. Jika lagu bernuansa minor, maka rangkaian progresi akor yang tepat adalah ....", o: ["rangkaian progresi akor mayor", "rangkaian progresi akor minor", "rangkaian progresi akor modalitas", "rangkaian progresi akor atonal", "tidak harus menggunakan akor"], a: 0},
+    {q: "Notasi pada paranada mempunyai arti dan nama jika tanda kunci sudah digunakan. Fungsi kunci F adalah ....", o: ["sebagai pengikat atau penanda garis kedua dalam paranada sehingga not yang berada di garis kedua dibaca sebagai notasi f", "sebagai pengikat atau penanda garis ketiga dalam paranada sehingga not yang berada di garis ketiga dibaca sebagai notasi f", "sebagai pengikat atau penanda garis keempat dalam paranada sehingga not yang berada di garis keempat dibaca sebagai notasi f", "sebagai pengikat atau penanda garis kelima dalam paranada sehingga not yang berada di garis kelima dibaca sebagai notasi f", "sebagai pengikat atau penanda garis pertama dalam paranada sehingga not yang berada di garis pertama dibaca sebagai notasi f"], a: 0},
+    {q: "Tanda yang digunakan untuk menuliskan nada-nada sisipan yaitu ....", o: ["tanda kres", "tanda mol", "tanda accidental", "tanda pugar", "tanda asterik"], a: 1},
+    {q: "Sistem penulisan musik yang disimbolkan dengan huruf dinamakan ....", o: ["not huruf", "not angka", "not balok", "notasi lagu", "nada"], a: 0},
+    {q: "Di bawah ini merupakan pernyataan yang benar ....", o: ["birama 4/4 menunjukkan bahwa nada-nada pada setiap ruas birama berdurasi empat ketukan dan setiap ketukan bernilai 1/8", "birama 6/8 menunjukkan bahwa nada-nada pada setiap ruas birama berdurasi enam ketukan dan setiap ketukan bernilai 1/8", "birama 3/4 menunjukkan bahwa nada-nada pada setiap ruas birama berdurasi tiga ketukan dan setiap ketukan bernilai 1/8", "birama 2/4 memiliki artian bahwa nada-nada pada setiap ruas birama berdurasi dua ketukan dan setiap ketukan bernilai 1/8", "birama 1/4 memiliki artian bahwa nada-nada pada setiap ruas birama berdurasi satu ketukan dan setiap ketukan bernilai 1/8"], a: 0},
+    {q: "Akor sangat berkaitan erat dengan interval dan ....", o: ["tangga nada musik", "not lagu", "melodi", "tempo", "birama"], a: 1},
+    {q: "Di bawah ini merupakan fungsi akor, kecuali ....", o: ["memberikan irama dan ritem pada sebuah lagu", "pemberi nada lagu", "dasar pencipta notasi, nada, dan melodi pada lagu", "penentu notasi dan perpindahan nada lagu", "menurunkan bunyi nada setengah laras lebih rendah"], a: 4},
+    {q: "Akor yang dapat dipakai adalah akor: I (trinada 1 – 3 – 5), III (trinada 3 – 5 – 7), akor V (trinada 5 – 7 – 2) merupakan nada ....", o: ["sol", "la", "si", "do", "re"], a: 0},
+    {q: "Akor tingkat IV yaitu f' - a' - c\" disebut dengan ....", o: ["tonika", "super tonika", "median", "sub dominan", "dominan"], a: 3},
+    {q: "Angka tonika mayor dalam tangga nada E tersusun dari nada tonika-terts-kuint dari akor tersebut dengan interval terts besar dan kuint murni, nada-nadanya yaitu ....", o: ["E – Gis – B", "E – G – B", "E – Fis – G", "E – Ais – B", "E – Fis – Gis"], a: 1},
+    {q: "Akor tonika merupakan akor tingkat ....", o: ["I", "II", "III", "IV", "V"], a: 4},
+    {q: "Fungsi dari penggunaan lingkaran kwin dan lingkaran kuart adalah untuk mempermudah mengingat nada dasar. Deskripsi lingkaran kuart atau fourth circle adalah ....", o: ["urut-urutan nada dasar dan tanda kunci yang menggunakan aksidental mol", "urut-urutan nada dasar dan tanda kunci yang menggunakan aksidental kres", "urut-urutan nada dasar dan tanda kunci yang menggunakan aksidental pugar", "urut-urutan nada dasar dan tanda kunci yang menggunakan aksidental", "semua jawaban benar"], a: 0},
+    {q: "Nada 1 (do), maka kemungkinan akor yang dapat digunakan adalah akor ....", o: ["I (trinada 1 – 3 – 5), III (trinada 3 – 5 – 7), atau VI (trinada 6 – 1 – 3)", "I (trinada 1 – 3 – 5), IV (trinada 4 – 6 – 1), atau VI (trinada 6 – 1 – 3)", "I (trinada 1 – 3 – 5), III (trinada 3 – 5 – 7), akor V (trinada 5 – 7 – 2)", "II (trinada 2 – 4 – 6), IV (trinada 4 – 6 – 1), atau VI (trinada 6 – 1 – 3)", "II (trinada 2 – 4 – 6), V (trinada 5 – 7 – 2), atau VII 0 (trinada 7 – 2 – 4)"], a: 1},
+    {q: "Perhatikan gambar berikut ini!<br><img src='https://placehold.co/600x200/e2e8f0/64748b?text=Gambar+Not+Seperenambelas' class='question-image' alt='Not 1/16'><br>Nilai notasi balok pada gambar tersebut adalah ....", o: ["not penuh", "1/2", "1/8", "1/16", "1/32"], a: 4},
+    {q: "Notasi musik sering dilambangkan dengan ....", o: ["not", "melodi", "birama", "tempo", "angka"], a: 3},
+    {q: "Perhatikan gambar di bawah ini!<br><img src='https://placehold.co/600x200/e2e8f0/64748b?text=Gambar+Not+Setengah' class='question-image' alt='Not Setengah'><br>Gambar tersebut memiliki nama ....", o: ["not setengah", "not seperempat", "not seperdelapan", "not seperenambelas", "not penuh"], a: 3},
+    {q: "Tanda birama merupakan petunjuk tentang pola irama yang diinginkan oleh penciptanya. Adapun tanda birama antara lain ....", o: ["2/4", "3/4", "4/4", "6/8", "semua benar"], a: 0},
+    {q: "Birama 3/4 maksudnya ....", o: ["nada-nada pada setiap ruas birama berdurasi dua ketukan dan setiap ketukan bernilai 1/4", "nada-nada pada setiap ruas birama berdurasi tiga ketukan dan setiap ketukan bernilai 1/4", "nada-nada pada setiap ruas birama berdurasi empat ketukan dan setiap ketukan bernilai 1/4", "nada-nada pada setiap ruas birama berdurasi lima ketukan dan setiap ketukan bernilai 1/4", "nada-nada pada setiap ruas birama berdurasi enam ketukan dan setiap ketukan bernilai 1/8"], a: 1},
+    {q: "Perhatikan gambar berikut!<br><img src='https://placehold.co/600x200/e2e8f0/64748b?text=Partitur+Notasi+Angka' class='question-image' alt='Notasi Angka'><br>Gambar di atas merupakan contoh birama ....", o: ["1/4", "2/4", "3/4", "4/4", "6/8"], a: 3},
+    {q: "Dalam kegiatan mengaransemen, penata musik tidak mengubah komposisi melodinya melainkan menyusun dan memasukkan unsur-unsur tertentu seperti irama, harmoni, dan gaya ke dalam melodi lagu. Memasukkan komposisi permainan alat musik tertentu ke dalam melodi sebuah lagu yang dimaksudkan agar ....", o: ["lagu tidak berubah sama sekali", "memberikan struktur lagu yang baru", "mendapatkan tambahan panjangnya lagu", "memberikan sentuhan agar lagu menjadi berbeda", "mendapatkan kualitas artistik yang lebih dari komposisi musik sebelumnya"], a: 2}
+];
+
+let currentQuestionIndex = 0;
+let userAnswers = [];
+let hasSeenWarning = false;
+
+function shuffleArray(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+}
+
+// Update angka total soal di layar intro
+document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("total-q-intro").innerText = quizData.length;
+});
+
+function showIntro() {
+    document.getElementById("intro-window").style.display = "flex";
+    document.getElementById("quiz-window").style.display = "none";
+    document.getElementById("result-window").style.display = "none";
+    document.getElementById("warningModal").style.display = "none";
+}
+
+function startQuiz() {
+    if (!hasSeenWarning) {
+        document.getElementById("warningModal").style.display = "flex";
+    } else {
+        proceedToQuiz();
+    }
+}
+
+function confirmWarningAndStart() {
+    document.getElementById("warningModal").style.display = "none";
+    hasSeenWarning = true;
+    proceedToQuiz();
+}
+
+function proceedToQuiz() {
+    document.getElementById("intro-window").style.display = "none";
+    document.getElementById("quiz-window").style.display = "block";
+    document.getElementById("result-window").style.display = "none";
+    
+    currentQuestionIndex = 0;
+    userAnswers = new Array(quizData.length).fill(null);
+    shuffleArray(quizData);
+    loadQuestion();
+}
+
+function loadQuestion() {
+    const currentQuestion = quizData[currentQuestionIndex];
+    document.getElementById("progress").style.width = `${((currentQuestionIndex) / quizData.length) * 100}%`;
+    document.getElementById("q-num").innerText = `${currentQuestionIndex + 1} / ${quizData.length}`;
+    
+    // Ganti newline dengan tag <br> untuk baris baru pada soal teks
+    document.getElementById("q-text").innerHTML = currentQuestion.q.replace(/\n/g, "<br>");
+    
+    const optionsContainer = document.getElementById("options-container");
+    optionsContainer.innerHTML = "";
+    document.getElementById("reason-box").style.display = "none";
+    
+    // Ubah text tombol next jika berada di soal terakhir
+    if (currentQuestionIndex === quizData.length - 1) {
+        document.getElementById("next-btn-text").innerText = "Selesaikan Kuis";
+    } else {
+        document.getElementById("next-btn-text").innerText = "Selanjutnya";
+    }
+
+    // Tentukan apakah soal ini sudah dijawab sebelumnya (karena mundur)
+    const hasAnswered = userAnswers[currentQuestionIndex] !== null;
+
+    currentQuestion.o.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.className = "option-btn";
+        
+        const textSpan = document.createElement("span");
+        textSpan.innerText = `${String.fromCharCode(97 + index)}. ${option}`;
+        button.appendChild(textSpan);
+
+        const iconSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        iconSvg.setAttribute("class", "status-icon");
+        iconSvg.setAttribute("viewBox", "0 0 24 24");
+        iconSvg.setAttribute("fill", "none");
+        iconSvg.setAttribute("stroke", "currentColor");
+        iconSvg.setAttribute("stroke-width", "3");
+        iconSvg.setAttribute("stroke-linecap", "round");
+        iconSvg.setAttribute("stroke-linejoin", "round");
+        button.appendChild(iconSvg);
+
+        // Jika belum dijawab, pasang event klik
+        if (!hasAnswered) {
+            button.onclick = () => selectOption(index, button);
+        } else {
+            // Jika sudah dijawab (membuka history mundur), kunci tombol
+            button.disabled = true;
+        }
+
+        optionsContainer.appendChild(button);
+    });
+
+    // Jika soal ini sudah dijawab (dari riwayat), langsung tunjukkan hasil UI-nya
+    if (hasAnswered) {
+        restoreAnswerUI(userAnswers[currentQuestionIndex], currentQuestion.a);
+    } else {
+        document.getElementById("next-btn").style.display = "none";
+    }
+}
+
+// Fungsi merekam pilihan jawaban pengguna
+function selectOption(selectedIndex, clickedButton) {
+    const currentQuestion = quizData[currentQuestionIndex];
+    userAnswers[currentQuestionIndex] = selectedIndex; // Simpan ke riwayat
+    
+    restoreAnswerUI(selectedIndex, currentQuestion.a);
+}
+
+// Fungsi memunculkan indikator warna (Hijau/Merah) ke dalam tombol jawaban
+function restoreAnswerUI(selectedIndex, correctIndex) {
+    const allButtons = document.querySelectorAll(".option-btn");
+    allButtons.forEach(btn => btn.disabled = true);
+    
+    const clickedButton = allButtons[selectedIndex];
+    
+    if (selectedIndex === correctIndex) {
+        clickedButton.classList.add("correct");
+        clickedButton.querySelector(".status-icon").innerHTML = '<polyline points="20 6 9 17 4 12"></polyline>';
+        clickedButton.querySelector(".status-icon").classList.add("icon-correct");
+    } else {
+        clickedButton.classList.add("wrong");
+        clickedButton.querySelector(".status-icon").innerHTML = '<line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>';
+        clickedButton.querySelector(".status-icon").classList.add("icon-wrong");
+        
+        // Tetap tandai mana jawaban yang sebenarnya benar
+        const correctButton = allButtons[correctIndex];
+        correctButton.classList.add("correct");
+        correctButton.querySelector(".status-icon").innerHTML = '<polyline points="20 6 9 17 4 12"></polyline>';
+        correctButton.querySelector(".status-icon").classList.add("icon-correct");
+    }
+    
+    document.getElementById("reason-text").innerText = `Kunci yang tepat adalah opsi ${String.fromCharCode(97 + correctIndex)}.`;
+    document.getElementById("reason-box").style.display = "block";
+    document.getElementById("next-btn").style.display = "flex";
+}
+
+// Fungsi Mundur ke Soal Sebelumnya (Membaca Riwayat)
+function goBack() {
+    if (currentQuestionIndex > 0) {
+        currentQuestionIndex--;
+        loadQuestion();
+    } else {
+        showIntro();
+    }
+}
+
+function nextQuestion() {
+    if (currentQuestionIndex < quizData.length - 1) {
+        currentQuestionIndex++;
+        loadQuestion();
+    } else {
+        showResults();
+    }
+}
+
+function showResults() {
+    document.getElementById("quiz-window").style.display = "none";
+    document.getElementById("result-window").style.display = "block";
+    
+    // Hitung total jawaban benar berdasarkan data dari array userAnswers
+    let correctCount = 0;
+    quizData.forEach((q, index) => {
+        if (userAnswers[index] === q.a) {
+            correctCount++;
+        }
+    });
+
+    let finalScore = Math.round((correctCount / quizData.length) * 100);
+    if(finalScore > 100) finalScore = 100;
+    
+    document.getElementById("final-score").innerText = finalScore;
+    
+    let summary = "";
+    if (finalScore >= 90) summary = "Luar biasa! Penguasaan materi Seni Musikmu sangat matang.";
+    else if (finalScore >= 70) summary = "Kerja bagus! Teorimu sudah cukup kuat.";
+    else if (finalScore >= 50) summary = "Lumayan! Namun butuh sedikit peninjauan materi ulang.";
+    else summary = "Jangan menyerah, mari pelajari kembali dan ulangi kuisnya.";
+    
+    document.getElementById("score-summary").innerText = summary;
+}
+
+// AI Modal & Widget Controls
+function toggleAiModal() {
+    const modal = document.getElementById("aiModal");
+    modal.style.display = (modal.style.display === "block") ? "none" : "block";
+    document.getElementById("kalyteraWidget").style.display = "none";
+}
+
+function openAiWindow(url) {
+    const width = 420;
+    const height = 650;
+    const left = (window.screen.width / 2) - (width / 2);
+    const top = (window.screen.height / 2) - (height / 2);
+    window.open(url, '_blank', `width=${width},height=${height},top=${top},left=${left},scrollbars=yes,resizable=yes`);
+    document.getElementById("aiModal").style.display = "none";
+}
+
+function openKalytera() {
+    document.getElementById("aiModal").style.display = "none";
+    document.getElementById("kalyteraWidget").style.display = "flex";
+}
+
+function closeKalytera() {
+    document.getElementById("kalyteraWidget").style.display = "none";
+}
+
+window.onclick = function(event) {
+    const modal = document.getElementById("aiModal");
+    const warningModal = document.getElementById("warningModal");
+    const btn = document.querySelector(".ai-floating-btn");
+    
+    if (event.target !== modal && event.target !== btn && !btn.contains(event.target) && !modal.contains(event.target)) {
+        modal.style.display = "none";
+    }
+}
+
+// Mulai aplikasi
+showIntro();
+</script>
+
+</body>
+</html>
